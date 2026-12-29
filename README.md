@@ -1,12 +1,11 @@
-# Video Finder 3.0
+# Video Finder 4.0
 
-Versão aprimorada do Video Finder para publicações públicas e acessíveis do X (Twitter) e Reddit.
+Atualização do Video Finder 3.0. Mantém FastAPI e yt-dlp, com interface responsiva, análise da publicação, prévia direta quando a plataforma fornece um endereço reproduzível, download com indicador de progresso e histórico local no navegador.
 
 ## Arquivos
-- `main.py`: API FastAPI e integração padrão com yt-dlp.
-- `index.html`: interface responsiva para celular e computador.
+- `main.py`: API FastAPI e integração com yt-dlp.
+- `index.html`: interface e histórico local.
 - `requirements.txt`: dependências.
-- `README.md`: este guia.
 
 ## Publicar no Render
 **Build Command**
@@ -19,24 +18,27 @@ pip install -r requirements.txt
 uvicorn main:app --host 0.0.0.0 --port $PORT
 ```
 
-Não precisa criar variável de ambiente manualmente. O Render fornece `PORT`.
-
-## Atualizar seu projeto existente
+## Atualizar o projeto existente
 1. Abra o repositório do Video Finder no GitHub.
-2. Entre em cada arquivo (`main.py`, `index.html`, `requirements.txt` e `README.md`).
-3. Substitua o conteúdo pelo arquivo correspondente desta versão.
-4. Faça **Commit changes**.
-5. No Render, aguarde o deploy automático. Se não iniciar, use **Manual Deploy → Deploy latest commit**.
+2. Substitua `main.py`, `index.html`, `requirements.txt` e `README.md` pelos arquivos desta pasta.
+3. Faça commit das alterações.
+4. Aguarde o deploy automático no Render. Se necessário, use **Manual Deploy → Deploy latest commit**.
 
-## Melhorias desta versão
-- Mais tentativas para falhas transitórias de rede e fragmentos.
-- Mensagens de erro mais específicas para links inválidos, publicações removidas, limites temporários e falhas de conexão.
-- Validação HTTPS e de domínios permitidos.
-- Recusa links de playlists e limita arquivos a 150 MB.
-- Limpeza do arquivo temporário depois que a resposta termina.
+## O que mudou
+- Interface renovada e adaptada a celular e computador.
+- Prévia em player HTML5 quando o extrator fornece uma URL HTTPS reproduzível.
+- Mensagem clara quando não há prévia direta disponível.
+- Download em fluxo com indicador de progresso quando o navegador recebe o tamanho do arquivo.
+- Histórico local com reprodução, novo download e exclusão.
+- Feedback visual e som curto ao concluir o download.
+- Diretório temporário exclusivo por download, evitando colisões entre pedidos simultâneos; remoção após a resposta.
 
-## Limitações importantes
-- Somente links públicos e acessíveis do X e Reddit.
-- Não usa cookies/sessões de terceiros e não contorna login, DRM, privacidade ou restrições da plataforma.
-- O suporte depende das mudanças dos serviços e da versão atual do yt-dlp. Alguns vídeos não poderão ser obtidos; não existe garantia de funcionar com todos.
-- Use apenas conteúdo que você tenha direito de baixar e respeite os termos da plataforma.
+## Limitações
+- Apenas publicações públicas e acessíveis do X e Reddit.
+- Não usa cookies, sessões de terceiros, login, nem contorna DRM ou restrições.
+- A prévia depende de o extrator fornecer um endereço de mídia reproduzível; alguns navegadores/plataformas podem bloquear a reprodução direta.
+- O histórico fica no armazenamento do navegador/dispositivo. Não sincroniza entre dispositivos e pode ser apagado pelo navegador ou ao limpar os dados do site.
+- A compatibilidade depende das mudanças das plataformas e do yt-dlp. Não há garantia de funcionamento com todas as publicações.
+- Limite máximo configurado: 150 MB por arquivo.
+
+Use somente conteúdo que você tenha direito de baixar e respeite os termos das plataformas.

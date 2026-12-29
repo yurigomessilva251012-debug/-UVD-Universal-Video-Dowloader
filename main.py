@@ -1,6 +1,8 @@
 import os
 import re
+import shutil
 import tempfile
+import uuid
 from pathlib import Path
 from urllib.parse import urlparse
 
@@ -11,15 +13,15 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, HttpUrl
 
 APP_DIR = Path(__file__).resolve().parent
-DOWNLOAD_DIR = Path(tempfile.gettempdir()) / "video-finder-downloads"
-DOWNLOAD_DIR.mkdir(parents=True, exist_ok=True)
+DOWNLOAD_ROOT = Path(tempfile.gettempdir()) / "video-finder-downloads"
+DOWNLOAD_ROOT.mkdir(parents=True, exist_ok=True)
 MAX_FILE_BYTES = 150 * 1024 * 1024
 
-app = FastAPI(title="Video Finder", version="3.0")
+app = FastAPI(title="Video Finder", version="4.0")
 app.mount("/static", StaticFiles(directory=str(APP_DIR)), name="static")
 
 X_HOSTS = {"x.com", "www.x.com", "twitter.com", "www.twitter.com"}
-REDDIT_HOSTS = {"reddit.com", "www.reddit.com", "old.reddit.com", "redd.it"}
+REDDIT_HOSTS = {"reddit.com", "www.reddit.com", "old.reddit.com", "redd.it", "www.redd.it"}
 ALLOWED_HOSTS = X_HOSTS | REDDIT_HOSTS
 
 
@@ -52,7 +54,6 @@ def safe_filename(name: str) -> str:
 
 
 def ydl_options(download=False, outtmpl=None):
-    # Consultas padrão, sem cookies, sessões, login ou contorno de bloqueios.
     opts = {
         "quiet": True,
         "no_warnings": True,
@@ -70,11 +71,7 @@ def ydl_options(download=False, outtmpl=None):
         "ignoreerrors": False,
     }
     if download:
-        opts.update({
-            "outtmpl": outtmpl,
-            "overwrites": True,
-            "concurrent_fragment_downloads": 2,
-        })
+        opts.update({"outtmpl": outtmpl, "overwrites": True, "concurrent_fragment_downloads": 2})
     else:
         opts["skip_download"] = True
     return opts
@@ -97,6 +94,13 @@ def friendly_error(exc: Exception) -> str:
     return "Não foi possível obter o vídeo. Ele pode estar indisponível, restrito ou temporariamente incompatível com a plataforma."
 
 
+def safe_http_url(value):
+    if not isinstance(value, str):
+        return None
+    parsed = urlparse(value)
+    return value if parsed.scheme == "https" and parsed.netloc else None
+
+
 @app.get("/")
 def home():
     return FileResponse(APP_DIR / "index.html")
@@ -104,13 +108,7 @@ def home():
 
 @app.get("/api/health")
 def health():
-    return {
-        "status": "ok",
-        "version": app.version,
-        "message": "Video Finder online",
-        "platforms": ["X", "Reddit"],
-        "max_file_mb": MAX_FILE_BYTES // (1024 * 1024),
-    }
+    return {"status": "ok", "version": app.version, "message": "Video Finder online", "platforms": ["X", "Reddit"], "max_file_mb": 150}
 
 
 @app.post("/api/inspect")
@@ -123,13 +121,21 @@ def inspect_video(body: InspectRequest):
             raise ValueError("A plataforma não retornou informações.")
         if info.get("_type") in {"playlist", "multi_video"}:
             raise ValueError("Envie o link de uma publicação individual.")
+        # A prévia direta só é oferecida quando o extrator fornece uma URL HTTPS utilizável.
+        preview_url = safe_http_url(info.get("url"))
+        formats = info.get("requested_formats") or info.get("formats") or []
+        if not preview_url and formats:
+            candidate = next((f.get("url") for f in formats if f.get("vcodec") != "none" and safe_http_url(f.get("url"))), None)
+            preview_url = safe_http_url(candidate)
         return {
             "ok": True,
             "title": info.get("title") or "Vídeo encontrado",
             "platform": platform_for(url),
             "duration": info.get("duration"),
-            "thumbnail": info.get("thumbnail"),
+            "thumbnail": safe_http_url(info.get("thumbnail")),
             "filesize": info.get("filesize") or info.get("filesize_approx"),
+            "preview_url": preview_url,
+            "preview_available": bool(preview_url),
             "download_available": True,
         }
     except HTTPException:
@@ -141,40 +147,31 @@ def inspect_video(body: InspectRequest):
 @app.get("/api/download")
 def download_video(url: str, background_tasks: BackgroundTasks):
     url = validate_url(url)
-    temp_pattern = str(DOWNLOAD_DIR / "%(id)s.%(ext)s")
+    job_dir = DOWNLOAD_ROOT / uuid.uuid4().hex
+    job_dir.mkdir(parents=True, exist_ok=False)
+    temp_pattern = str(job_dir / "%(id)s.%(ext)s")
     try:
         with yt_dlp.YoutubeDL(ydl_options(download=True, outtmpl=temp_pattern)) as ydl:
             info = ydl.extract_info(url, download=True)
             if not info or info.get("_type") in {"playlist", "multi_video"}:
                 raise ValueError("Link não representa um vídeo individual.")
             filepath = Path(ydl.prepare_filename(info))
-
         if not filepath.exists():
-            candidates = sorted(
-                DOWNLOAD_DIR.glob(f"{safe_filename(info.get('id', ''))}.*"),
-                key=lambda p: p.stat().st_mtime,
-                reverse=True,
-            )
+            candidates = list(job_dir.iterdir())
             if candidates:
                 filepath = candidates[0]
-
         if not filepath.exists() or not filepath.is_file():
             raise ValueError("O arquivo não foi gerado.")
         if filepath.stat().st_size > MAX_FILE_BYTES:
-            filepath.unlink(missing_ok=True)
             raise HTTPException(413, "O vídeo ultrapassa o limite de 150 MB.")
-
         filename = safe_filename(info.get("title") or "video") + filepath.suffix
-        background_tasks.add_task(filepath.unlink, missing_ok=True)
-        return FileResponse(
-            filepath,
-            media_type="application/octet-stream",
-            filename=filename,
-            background=background_tasks,
-        )
+        background_tasks.add_task(shutil.rmtree, job_dir, ignore_errors=True)
+        return FileResponse(filepath, media_type="application/octet-stream", filename=filename, background=background_tasks)
     except HTTPException:
+        shutil.rmtree(job_dir, ignore_errors=True)
         raise
     except Exception as exc:
+        shutil.rmtree(job_dir, ignore_errors=True)
         raise HTTPException(422, friendly_error(exc))
 
 
