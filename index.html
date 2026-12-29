@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Video Finder</title>
+<style>
+body{margin:0;background:#0b1020;color:#f5f7ff;font:16px system-ui;min-height:100vh;display:grid;place-items:center;padding:20px}
+main{width:min(620px,100%);background:#151d33;border:1px solid #33405e;border-radius:22px;padding:25px;box-sizing:border-box}
+h1{margin:0 0 8px}p{color:#aab6d0;line-height:1.5}label{display:block;margin:18px 0 7px;font-weight:700;font-size:13px}
+input,select,button{width:100%;padding:14px;border-radius:11px;border:1px solid #35415f;background:#0b1224;color:white;font:inherit;box-sizing:border-box}
+button{margin-top:16px;background:#8b5cf6;border:0;font-weight:700}
+#result{margin-top:18px;padding:15px;background:#0b1224;border-radius:12px;display:none;overflow-wrap:anywhere}
+a{color:#c4b5fd}small{color:#9eabc7}
+</style>
+<main><h1>▶ Video Finder</h1><p>Primeira versão online: verifica links diretos de vídeo e informa quando o endereço é apenas uma página de plataforma.</p>
+<label for="url">LINK DO VÍDEO</label><input id="url" type="url" placeholder="https://...">
+<label for="platform">PLATAFORMA</label><select id="platform"><option>Auto detectar</option><option>Instagram</option><option>Reddit</option><option>YouTube</option><option>TikTok</option><option>Discord</option><option>Facebook</option><option>X / Twitter</option><option>Outra</option></select>
+<button id="find">Find the video</button><div id="result" aria-live="polite"></div>
+<p><small>Esta versão não baixa conteúdo de páginas protegidas nem contorna login ou restrições. Downloads de páginas só serão adicionados quando houver uma integração oficial/autorizada.</small></p></main>
+<script>
+const result=document.getElementById('result');
+document.getElementById('find').onclick=async()=>{
+ const raw=document.getElementById('url').value.trim();
+ try{
+  const r=await fetch('/api/inspect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url:raw})});
+  const data=await r.json(); if(!r.ok)throw new Error(data.detail||'Não foi possível verificar o link.');
+  result.style.display='block';
+  result.innerHTML='<b>'+(data.can_offer_download?'Arquivo direto detectado':'Página de plataforma detectada')+'</b><p>'+data.message+'</p><p><a href="'+raw.replaceAll('"','&quot;')+'" target="_blank" rel="noopener">Abrir link original ↗</a></p>';
+ }catch(e){result.style.display='block';result.textContent=e.message||'Link inválido.'}
+};
+</script></html>
