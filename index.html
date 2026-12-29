@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090d1b">
-<title>Video Finder</title>
+<title>Video Finder 3.0</title>
 <style>
-:root{color-scheme:dark;--bg:#090d1b;--panel:#141b30;--panel2:#0e1528;--line:#293550;--muted:#a8b3cc;--text:#f4f6ff;--purple:#8b5cf6;--cyan:#38bdf8}
+:root{color-scheme:dark;--bg:#090d1b;--panel:#141b30;--line:#293550;--muted:#a8b3cc;--text:#f4f6ff;--purple:#8b5cf6;--cyan:#38bdf8}
 *{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#27345d 0,transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;display:flex;flex-direction:column}
-header{width:100%;max-width:980px;margin:0 auto;padding:22px 22px;display:flex;align-items:center;justify-content:space-between}
+header{width:100%;max-width:980px;margin:0 auto;padding:22px;display:flex;align-items:center;justify-content:space-between}
 .brand{display:flex;align-items:center;gap:11px;font-weight:850;font-size:20px;letter-spacing:-.5px}.logo{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--purple),#5b8cff);display:grid;place-items:center;box-shadow:0 8px 25px #7955ec55}
 .pill{font-size:12px;color:#c8d3ec;border:1px solid var(--line);padding:7px 11px;border-radius:999px}
 main{width:min(100% - 28px,720px);margin:36px auto 60px;flex:1}
@@ -23,7 +23,7 @@ button,.download{width:100%;border:0;border-radius:14px;padding:17px 18px;margin
 button:disabled{opacity:.6;cursor:wait}
 .status{display:none;margin-top:20px;padding:16px;border:1px solid var(--line);border-radius:15px;background:#0b1224;color:#dbe5ff;line-height:1.55}
 .status.show{display:block}.status.error{border-color:#7f3b55;color:#ffd8e1}.status.success{border-color:#286b60}
-.result-title{font-weight:800;font-size:17px;margin-bottom:5px}.sub{font-size:13px;color:var(--muted)}
+.result-title{font-weight:800;font-size:17px;margin-bottom:5px;overflow-wrap:anywhere}.sub{font-size:13px;color:var(--muted)}
 .download{background:linear-gradient(100deg,#0d9488,#0f766e);margin-top:13px}
 .platforms{display:flex;flex-wrap:wrap;gap:9px;margin-top:28px}.platforms span{font-size:12px;color:#cbd5e1;background:#ffffff0a;border:1px solid #ffffff12;border-radius:999px;padding:8px 11px}
 .note{font-size:12px;line-height:1.65;color:#93a1bd;margin-top:23px}
@@ -32,11 +32,11 @@ footer{text-align:center;color:#74819d;font-size:12px;padding:22px}
 </style>
 </head>
 <body>
-<header><div class="brand"><span class="logo">▶</span> Video Finder</div><span class="pill">Versão 2.0</span></header>
+<header><div class="brand"><span class="logo">▶</span> Video Finder</div><span class="pill">Versão 3.0</span></header>
 <main><section class="card">
-<div class="eyebrow">Encontre seu vídeo</div>
+<div class="eyebrow">Busca aprimorada</div>
 <h1>Seu vídeo.<br>Sem complicação.</h1>
-<p class="lead">Cole o link de uma publicação pública do X ou Reddit. Se o vídeo estiver disponível, você poderá baixá-lo por aqui.</p>
+<p class="lead">Cole o link de uma publicação pública do X ou Reddit. O Video Finder verifica se há um vídeo acessível antes de liberar a tentativa de download.</p>
 <form id="form">
 <label for="url">LINK DA PUBLICAÇÃO</label>
 <input id="url" type="url" placeholder="https://x.com/usuario/status/..." required autocomplete="url">
@@ -45,28 +45,27 @@ footer{text-align:center;color:#74819d;font-size:12px;padding:22px}
 <button id="submit" type="submit"><span>⌕</span> Encontrar vídeo</button>
 </form>
 <div id="status" class="status" role="status" aria-live="polite"></div>
-<div class="platforms"><span>𝕏 X / Twitter</span><span>◉ Reddit</span><span>Mais plataformas em breve</span></div>
-<p class="note">Funciona com publicações públicas e acessíveis. Não acessa contas privadas, não contorna login, DRM ou restrições da plataforma. O funcionamento pode variar conforme as mudanças dos próprios serviços e limites de consulta.</p>
+<div class="platforms"><span>𝕏 X / Twitter</span><span>◉ Reddit</span><span>Até 150 MB</span></div>
+<p class="note">Compatibilidade depende do acesso público e do suporte atual das plataformas. Não acessa contas privadas, não usa sessões/cookies de terceiros e não contorna login, DRM ou restrições. Alguns links podem não funcionar; não existe compatibilidade garantida com todas as publicações.</p>
 </section></main>
 <footer>Video Finder · Ferramenta independente</footer>
 <script>
-const form=document.querySelector('#form'), urlInput=document.querySelector('#url'), platform=document.querySelector('#platform'), button=document.querySelector('#submit'), statusBox=document.querySelector('#status');
-let lastUrl='';
+const form=document.querySelector('#form'),urlInput=document.querySelector('#url'),platform=document.querySelector('#platform'),button=document.querySelector('#submit'),statusBox=document.querySelector('#status');
 function show(message,kind=''){statusBox.className='status show '+kind;statusBox.innerHTML=message;}
-function detect(url){try{const h=new URL(url).hostname.toLowerCase();if(h.endsWith('x.com')||h.endsWith('twitter.com'))return 'x';if(h.endsWith('reddit.com')||h==='redd.it')return 'reddit';}catch{}return 'unknown';}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function detect(raw){try{const h=new URL(raw).hostname.toLowerCase();if(['x.com','www.x.com','twitter.com','www.twitter.com'].includes(h))return'x';if(['reddit.com','www.reddit.com','old.reddit.com','redd.it'].includes(h))return'reddit';}catch{}return'unknown';}
 form.addEventListener('submit',async e=>{
- e.preventDefault();const url=urlInput.value.trim();const found=detect(url);const selected=platform.value;
- if(found==='unknown'){show('Cole um link válido de uma publicação pública do X ou Reddit.','error');return;}
- if(selected!=='auto' && ((selected==='x'&&found!=='x')||(selected==='reddit'&&found!=='reddit'))){show('O link não corresponde à plataforma selecionada.','error');return;}
- button.disabled=true;button.textContent='Consultando publicação…';statusBox.className='status';lastUrl='';
+ e.preventDefault();const url=urlInput.value.trim(),found=detect(url),selected=platform.value;
+ if(found==='unknown'){show('Cole um link HTTPS de uma publicação do X ou Reddit.','error');return;}
+ if(selected!=='auto'&&selected!==found){show('O link não corresponde à plataforma selecionada.','error');return;}
+ button.disabled=true;button.textContent='Verificando publicação…';statusBox.className='status';
  try{
   const response=await fetch('/api/inspect',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({url})});
   const data=await response.json();if(!response.ok)throw new Error(data.detail||'Não foi possível consultar esta publicação.');
-  lastUrl=url;
-  show(`<div class="result-title">${escapeHtml(data.title||'Vídeo encontrado')}</div><div class="sub">${escapeHtml(data.platform)} · Vídeo disponível para tentar baixar</div><a class="download" href="/api/download?url=${encodeURIComponent(url)}">↓ Baixar vídeo</a>`,'success');
+  const duration=Number.isFinite(data.duration)?` · ${Math.round(data.duration)} s`:'';
+  show(`<div class="result-title">${escapeHtml(data.title||'Vídeo encontrado')}</div><div class="sub">${escapeHtml(data.platform)} · Link acessível para tentativa de download${duration}</div><a class="download" href="/api/download?url=${encodeURIComponent(url)}">↓ Baixar vídeo</a>`,'success');
  }catch(err){show(escapeHtml(err.message||'Erro ao consultar a publicação.'),'error');}
  finally{button.disabled=false;button.innerHTML='<span>⌕</span> Encontrar vídeo';}
 });
-function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 </script>
 </body></html>

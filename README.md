@@ -1,24 +1,42 @@
-# Video Finder 2.0
+# Video Finder 3.0
 
-Atualização do projeto para X (Twitter) e Reddit, com interface responsiva.
+Versão aprimorada do Video Finder para publicações públicas e acessíveis do X (Twitter) e Reddit.
 
 ## Arquivos
-- `main.py`: API FastAPI e rotas de consulta/download via yt-dlp.
-- `index.html`: interface renovada.
+- `main.py`: API FastAPI e integração padrão com yt-dlp.
+- `index.html`: interface responsiva para celular e computador.
 - `requirements.txt`: dependências.
-- `README.md`: instruções.
+- `README.md`: este guia.
 
-## Render
-Build Command:
-`pip install -r requirements.txt`
+## Publicar no Render
+**Build Command**
+```bash
+pip install -r requirements.txt
+```
 
-Start Command:
-`uvicorn main:app --host 0.0.0.0 --port $PORT`
+**Start Command**
+```bash
+uvicorn main:app --host 0.0.0.0 --port $PORT
+```
 
-Não é necessário alterar variáveis de ambiente.
+Não precisa criar variável de ambiente manualmente. O Render fornece `PORT`.
 
-## Limitações
-- Apenas publicações públicas e acessíveis do X e Reddit.
-- Não contorna login, DRM, conteúdo privado ou restrições de plataforma.
-- A disponibilidade depende das mudanças dos serviços e do suporte atual do yt-dlp.
-- Limite configurado: 150 MB por arquivo.
+## Atualizar seu projeto existente
+1. Abra o repositório do Video Finder no GitHub.
+2. Entre em cada arquivo (`main.py`, `index.html`, `requirements.txt` e `README.md`).
+3. Substitua o conteúdo pelo arquivo correspondente desta versão.
+4. Faça **Commit changes**.
+5. No Render, aguarde o deploy automático. Se não iniciar, use **Manual Deploy → Deploy latest commit**.
+
+## Melhorias desta versão
+- Mais tentativas para falhas transitórias de rede e fragmentos.
+- Mensagens de erro mais específicas para links inválidos, publicações removidas, limites temporários e falhas de conexão.
+- Validação HTTPS e de domínios permitidos.
+- Recusa links de playlists e limita arquivos a 150 MB.
+- Limpeza do arquivo temporário depois que a resposta termina.
+
+## Limitações importantes
+- Somente links públicos e acessíveis do X e Reddit.
+- Não usa cookies/sessões de terceiros e não contorna login, DRM, privacidade ou restrições da plataforma.
+- O suporte depende das mudanças dos serviços e da versão atual do yt-dlp. Alguns vídeos não poderão ser obtidos; não existe garantia de funcionar com todos.
+- Use apenas conteúdo que você tenha direito de baixar e respeite os termos da plataforma.
