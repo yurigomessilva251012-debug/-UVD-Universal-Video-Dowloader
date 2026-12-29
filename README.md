@@ -1,9 +1,24 @@
-# Video Finder — atualização Reddit
+# Video Finder 2.0
 
-Atualização inicial para consultar publicações públicas do Reddit que forneçam um arquivo de vídeo direto.
+Atualização do projeto para X (Twitter) e Reddit, com interface responsiva.
 
-- `POST /api/inspect`: identifica vídeo público de post do Reddit.
-- `GET /api/reddit/download`: entrega o arquivo quando disponível.
-- `GET /api/health`: teste de saúde.
+## Arquivos
+- `main.py`: API FastAPI e rotas de consulta/download via yt-dlp.
+- `index.html`: interface renovada.
+- `requirements.txt`: dependências.
+- `README.md`: instruções.
 
-Limitações: sem acesso a conteúdo privado, login, DRM ou restrições da plataforma. Reddit pode limitar consultas; arquivos acima de 150 MB não são servidos nesta versão.
+## Render
+Build Command:
+`pip install -r requirements.txt`
+
+Start Command:
+`uvicorn main:app --host 0.0.0.0 --port $PORT`
+
+Não é necessário alterar variáveis de ambiente.
+
+## Limitações
+- Apenas publicações públicas e acessíveis do X e Reddit.
+- Não contorna login, DRM, conteúdo privado ou restrições de plataforma.
+- A disponibilidade depende das mudanças dos serviços e do suporte atual do yt-dlp.
+- Limite configurado: 150 MB por arquivo.
