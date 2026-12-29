@@ -1,14 +1,9 @@
-# Video Finder — primeira versão
+# Video Finder — atualização Reddit
 
-## O que esta versão faz
-- Serve a interface web.
-- Oferece endpoint de saúde em `/api/health`.
-- Verifica se o link HTTPS parece ser um arquivo direto `.mp4`, `.webm`, `.mov` ou `.m4v`.
-- Não contorna login, privacidade, DRM ou proteções de plataformas.
-- Ainda não extrai vídeos de páginas do Instagram, Reddit, YouTube etc.
+Atualização inicial para consultar publicações públicas do Reddit que forneçam um arquivo de vídeo direto.
 
-## Deploy gratuito de teste no Render
-- Build Command: `pip install -r requirements.txt`
-- Start Command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+- `POST /api/inspect`: identifica vídeo público de post do Reddit.
+- `GET /api/reddit/download`: entrega o arquivo quando disponível.
+- `GET /api/health`: teste de saúde.
 
-O serviço gratuito pode dormir após 15 minutos sem tráfego e levar cerca de um minuto para acordar.
+Limitações: sem acesso a conteúdo privado, login, DRM ou restrições da plataforma. Reddit pode limitar consultas; arquivos acima de 150 MB não são servidos nesta versão.
