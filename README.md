@@ -1,16 +1,23 @@
-# Video Finder 6.0
+# Video Finder 7.0 — Ultimate Engine
 
-## Plataformas incluídas
-X (Twitter), Reddit, YouTube, TikTok, Instagram, Facebook, Vimeo, Twitch, Dailymotion, Rumble, Streamable e Pinterest.
-
-O X mantém o mesmo fluxo-base de extração do projeto anterior. As outras plataformas são encaminhadas ao extrator correspondente da biblioteca yt-dlp.
-
-## Motor de extração
-Não foram adicionados 100 scripts independentes artificiais. O yt-dlp já possui muitos extratores específicos e os atualiza com frequência. O Video Finder usa o extrator automático, tenta uma URL normalizada quando útil e usa o extrator genérico como fallback.
+## Mudanças
+- Mantém as 12 plataformas da 6.0 e o roteamento de extratores do yt-dlp.
+- Tenta mais de uma seleção de formato: MP4 preferencial e combinação de melhor vídeo/áudio.
+- Mais tentativas de rede e timeout configurável.
+- Limite de tamanho configurável: `MAX_FILE_MB` (padrão 500 MB, máximo 2048 MB).
+- Endpoint de prévia no backend: prepara um arquivo temporário e o reproduz no player.
+- Diagnóstico de tentativas com duração e motivo técnico.
+- `yt-dlp[default]` para instalar dependências padrão opcionais da biblioteca.
 
 ## Render
-Build: `pip install -r requirements.txt`
-Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+Build command: `pip install -r requirements.txt`
+Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
 
-## Limites
-Somente links HTTPS públicos nos domínios listados. Não há bypass de login, cookies de terceiros, DRM, paywalls ou conteúdo privado. A prévia depende de URL reproduzível e das regras CORS da plataforma. Limite de arquivo: 150 MB. Não há garantia de funcionamento com todos os links.
+Opcional em Environment:
+- `MAX_FILE_MB=500`
+- `EXTRACT_TIMEOUT=35`
+- `LOG_LEVEL=INFO`
+
+## Observações
+A prévia prepara o vídeo no servidor antes da reprodução; não é streaming instantâneo. Arquivos temporários são removidos após a resposta ou em limpeza periódica de previews antigos. O Render pode ter limites próprios de memória, disco e tempo de requisição.
+Não há bypass de autenticação, DRM, paywall ou conteúdo privado. Não é possível garantir compatibilidade com todos os links.
