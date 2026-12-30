@@ -1,14 +1,16 @@
-# Video Finder 5.0 — Ultimate Engine
+# Video Finder 6.0
 
-## O que mudou
-- Sequência de estratégias de extração: extrator automático, URL normalizada e extrator genérico do yt-dlp.
-- A tela mostra as etapas de análise e uma prévia HTML5 quando o extrator retorna um URL HTTP(S) reproduzível.
-- Diagnóstico claro quando as tentativas falham.
-- Mantém FastAPI, yt-dlp, X e Reddit e limite de 150 MB.
+## Plataformas incluídas
+X (Twitter), Reddit, YouTube, TikTok, Instagram, Facebook, Vimeo, Twitch, Dailymotion, Rumble, Streamable e Pinterest.
+
+O X mantém o mesmo fluxo-base de extração do projeto anterior. As outras plataformas são encaminhadas ao extrator correspondente da biblioteca yt-dlp.
+
+## Motor de extração
+Não foram adicionados 100 scripts independentes artificiais. O yt-dlp já possui muitos extratores específicos e os atualiza com frequência. O Video Finder usa o extrator automático, tenta uma URL normalizada quando útil e usa o extrator genérico como fallback.
 
 ## Render
 Build: `pip install -r requirements.txt`
 Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`
 
-## Limitações e segurança
-As estratégias são tentativas legítimas usando os extratores públicos do yt-dlp; não fazem bypass de login, cookies, DRM, paywalls ou conteúdo privado. A URL normalizada só remove parâmetros comuns de rastreamento. O player depende de CORS e de o navegador conseguir reproduzir o formato. Testes sequenciais podem aumentar o tempo de análise. Compatibilidade total não pode ser garantida.
+## Limites
+Somente links HTTPS públicos nos domínios listados. Não há bypass de login, cookies de terceiros, DRM, paywalls ou conteúdo privado. A prévia depende de URL reproduzível e das regras CORS da plataforma. Limite de arquivo: 150 MB. Não há garantia de funcionamento com todos os links.
