@@ -1,28 +1,20 @@
-# Video Finder 7.2 — Multi-Strategy Engine
+# Video Finder 7.3
 
-Projeto baseado nos arquivos 7.0 enviados. Esta versão melhora a inspeção de metadados e a seleção de formatos, adiciona diagnóstico estruturado e inclui testes automatizados offline.
+## Funcionalidades
+- Extração por yt-dlp para X, Reddit, YouTube (incluindo Shorts quando o extrator reconhecer), Instagram (Reels e Stories públicos quando suportados), Rumble e outras plataformas listadas.
+- Inspeção sem obrigar MP4, formatos adaptativos e tentativas alternativas.
+- Diagnóstico separado para 403, 429, login, DRM, FFmpeg e falhas de rede.
+- Histórico local no navegador: lista, reproduz prévia, baixa novamente e exclui com confirmação.
+- Prévia servida pelo backend.
 
-## Melhorias
-- Inspeção sem obrigar o formato MP4: a plataforma pode informar formatos HLS, DASH, HTTP e combinações de áudio/vídeo.
-- Download tenta primeiro `bv*+ba/b`, depois `best`, MP4 preferencial e um fallback final.
-- Mais tentativas de rede e fragmentos, com timeout configurável.
-- Diagnóstico de cada estratégia e formato tentado.
-- 12 grupos de plataformas: X, Reddit, YouTube, TikTok, Instagram, Facebook, Vimeo, Twitch, Dailymotion, Rumble, Streamable e Pinterest.
-- `apt.txt` solicita FFmpeg no ambiente Render para mesclar faixas separadas.
-- Testes automatizados não fazem downloads reais nem acessam as plataformas.
+## Render
+Build: `pip install -r requirements.txt`
+Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`
 
-## Deploy no Render
-- Build command: `pip install -r requirements.txt`
-- Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
-- Mantenha `main.py`, `index.html`, `requirements.txt`, `apt.txt` e `README.md` na raiz do repositório.
+Mantenha `main.py`, `index.html`, `requirements.txt` e `apt.txt` na raiz do repositório.
 
-Variáveis opcionais:
-- `MAX_FILE_MB=750` (limite máximo configurável: 2048 MB)
-- `EXTRACT_TIMEOUT=45`
-- `LOG_LEVEL=INFO`
+## Limites importantes
+Stories só são processáveis quando o link é público e o extrator tem acesso normal ao conteúdo. Não há acesso a stories privados, conteúdo que exige login, DRM ou restrições de plataforma. O 403 do Reddit/Rumble pode ser uma recusa do próprio serviço ao IP do Render; não existe correção de código que garanta removê-la. Não usamos proxies rotativos nem mecanismos para contornar autenticação ou controles de acesso.
 
 ## Testes
-Execute `pytest -q`. A suíte é offline e valida regras, domínios, normalização, diagnóstico e fallback de formatos com yt-dlp simulado. Ela não prova que um link real de Rumble, Reddit, X ou outra plataforma será aceito.
-
-## Limites reais
-A extração depende do suporte atual do yt-dlp e das respostas de cada plataforma. HTTP 403/429, login, conteúdo privado/removido, DRM, restrições regionais e alterações nos sites podem impedir um download. O projeto não tenta contornar autenticação, DRM, paywalls ou controles de acesso. Não existe garantia técnica de compatibilidade com todos os vídeos.
+`pytest -q` executa testes offline com extrator simulado. Eles verificam regras e fallbacks, não certificam que todos os links reais funcionem.
