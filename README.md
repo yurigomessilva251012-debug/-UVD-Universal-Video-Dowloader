@@ -1,20 +1,22 @@
-# Video Finder 7.3
+# Video Finder 7.4
 
-## Funcionalidades
-- Extração por yt-dlp para X, Reddit, YouTube (incluindo Shorts quando o extrator reconhecer), Instagram (Reels e Stories públicos quando suportados), Rumble e outras plataformas listadas.
-- Inspeção sem obrigar MP4, formatos adaptativos e tentativas alternativas.
-- Diagnóstico separado para 403, 429, login, DRM, FFmpeg e falhas de rede.
-- Histórico local no navegador: lista, reproduz prévia, baixa novamente e exclui com confirmação.
-- Prévia servida pelo backend.
+## Interface 7.4
+- Detecta celular ou desktop durante a tela inicial e aplica layout adaptado.
+- Layout mobile vertical com controles maiores; layout desktop com duas colunas e painel de atividade.
+- Menu lateral deslizante, transições entre início e histórico e animações discretas.
+- Efeitos sonoros sintetizados no navegador, com controle para silenciar.
+- Histórico local no navegador (até 40 itens), com abrir, baixar novamente e excluir com confirmação.
+- Mantém o backend FastAPI e o mecanismo yt-dlp da versão anterior.
 
-## Render
-Build: `pip install -r requirements.txt`
-Start: `uvicorn main:app --host 0.0.0.0 --port $PORT`
+## Instalação e Render
+Build command: `pip install -r requirements.txt`
+Start command: `uvicorn main:app --host 0.0.0.0 --port $PORT`
 
-Mantenha `main.py`, `index.html`, `requirements.txt` e `apt.txt` na raiz do repositório.
+Variáveis opcionais:
+- `MAX_FILE_MB=500`
+- `EXTRACT_TIMEOUT=35`
+- `LOG_LEVEL=INFO`
 
-## Limites importantes
-Stories só são processáveis quando o link é público e o extrator tem acesso normal ao conteúdo. Não há acesso a stories privados, conteúdo que exige login, DRM ou restrições de plataforma. O 403 do Reddit/Rumble pode ser uma recusa do próprio serviço ao IP do Render; não existe correção de código que garanta removê-la. Não usamos proxies rotativos nem mecanismos para contornar autenticação ou controles de acesso.
-
-## Testes
-`pytest -q` executa testes offline com extrator simulado. Eles verificam regras e fallbacks, não certificam que todos os links reais funcionem.
+## Observações
+O histórico fica no armazenamento local do navegador e não sincroniza entre aparelhos. O layout é escolhido pela largura da tela e por sinais do navegador, e se adapta novamente quando a janela muda de tamanho ou o aparelho gira.
+A prévia prepara o vídeo no servidor antes da reprodução; não é streaming instantâneo. O suporte depende dos extratores públicos do yt-dlp e das regras e disponibilidade de cada plataforma. Não há bypass de login, privacidade, DRM, paywall ou restrições de acesso. Use apenas conteúdo público que você tem autorização para baixar.
